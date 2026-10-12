@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><TargetFramework>net7.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><OutputType>Exe</OutputType></PropertyGroup>
   <ItemGroup><Compile Include="../../src/OpenHdWebUi.Server/Services/Settings/MavlinkSettingsClient.cs" Link="MavlinkSettingsClient.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../../src/OpenHdWebUi.Server/Services/Settings/MavlinkWire.g.cs" Link="MavlinkWire.g.cs" /></ItemGroup>
 </Project>

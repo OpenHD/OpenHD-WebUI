@@ -3,6 +3,9 @@ using System.Buffers.Binary;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json.Nodes;
+using SetWire = OpenHdWebUi.Server.Services.Settings.MavlinkWire.PARAM_EXT_SET;
+using ValueWire = OpenHdWebUi.Server.Services.Settings.MavlinkWire.PARAM_EXT_VALUE;
+using AckWire = OpenHdWebUi.Server.Services.Settings.MavlinkWire.PARAM_EXT_ACK;
 
 namespace OpenHdWebUi.Server.Services.Settings;
 
@@ -16,8 +19,7 @@ public sealed class MavlinkSettingsClient : IAsyncDisposable
     private readonly byte _system, _component;
     private const byte SelfSystem = 255, SelfComponent = 189;
     private const int MaxFile = 1024 * 1024;
-    private static readonly Dictionary<int, byte> CrcExtras = new()
-    { [110] = 84, [321] = 88, [322] = 243, [323] = 78, [324] = 132 };
+    private static readonly Dictionary<int, byte> CrcExtras = MavlinkWire.CrcExtras;
 
     public MavlinkSettingsClient(byte system, byte component)
     {
@@ -135,15 +137,15 @@ public sealed class MavlinkSettingsClient : IAsyncDisposable
         var indices = new HashSet<int>(); int count = -1;
         while (count < 0 || indices.Count < count)
         {
-            var frame = await ReceiveAsync(cancellation); if (frame.Id != 322) continue;
+            var frame = await ReceiveAsync(cancellation); if (frame.Id != ValueWire.Id) continue;
             var b = frame.Payload;
-            var advertised = BinaryPrimitives.ReadUInt16LittleEndian(b);
-            var index = BinaryPrimitives.ReadUInt16LittleEndian(b.AsSpan(2));
+            var advertised = BinaryPrimitives.ReadUInt16LittleEndian(b.AsSpan(ValueWire.param_count));
+            var index = BinaryPrimitives.ReadUInt16LittleEndian(b.AsSpan(ValueWire.param_index));
             if (advertised > 4096 || index >= advertised || (count >= 0 && count != advertised)) throw new IOException("Parameter set changed; refresh");
             count = advertised; indices.Add(index);
-            var id = Encoding.ASCII.GetString(b, 4, 16).TrimEnd('\0');
-            if (b[148] == 6) values[id] = JsonValue.Create(BinaryPrimitives.ReadInt32LittleEndian(b.AsSpan(20)))!;
-            else if (b[148] == 11) values[id] = JsonValue.Create(Encoding.UTF8.GetString(b, 20, 128).TrimEnd('\0'))!;
+            var id = Encoding.ASCII.GetString(b, ValueWire.param_id, 16).TrimEnd('\0');
+            if (b[ValueWire.param_type] == 6) values[id] = JsonValue.Create(BinaryPrimitives.ReadInt32LittleEndian(b.AsSpan(ValueWire.param_value)))!;
+            else if (b[ValueWire.param_type] == 11) values[id] = JsonValue.Create(Encoding.UTF8.GetString(b, ValueWire.param_value, 128).TrimEnd('\0'))!;
         }
         // Intersection with actual parameter enumeration, never catalog-only controls.
         var visible = new JsonArray();
@@ -161,21 +163,21 @@ public sealed class MavlinkSettingsClient : IAsyncDisposable
     {
         if (id.Length is < 1 or > 16 || id.Any(c => !(char.IsAsciiLetterOrDigit(c) || c == '_' || c == '.' || c == '-')))
             throw new ArgumentException("Invalid parameter ID");
-        var payload = new byte[147]; payload[0] = _system; payload[1] = _component;
-        Encoding.ASCII.GetBytes(id).CopyTo(payload, 2);
+        var payload = new byte[SetWire.Length]; payload[SetWire.target_system] = _system; payload[SetWire.target_component] = _component;
+        Encoding.ASCII.GetBytes(id).CopyTo(payload, SetWire.param_id);
         if (value is JsonValue j && j.TryGetValue<int>(out var number))
-        { BinaryPrimitives.WriteInt32LittleEndian(payload.AsSpan(18), number); payload[146] = 6; }
+        { BinaryPrimitives.WriteInt32LittleEndian(payload.AsSpan(SetWire.param_value), number); payload[SetWire.param_type] = 6; }
         else if (value is JsonValue s && s.TryGetValue<string>(out var text) && Encoding.UTF8.GetByteCount(text) <= 128 && !text.Contains('\0'))
-        { Encoding.UTF8.GetBytes(text).CopyTo(payload, 18); payload[146] = 11; }
+        { Encoding.UTF8.GetBytes(text).CopyTo(payload, SetWire.param_value); payload[SetWire.param_type] = 11; }
         else throw new ArgumentException("Expected int32 or string of at most 128 bytes");
-        await SendAsync(323, payload, cancellation);
+        await SendAsync(SetWire.Id, payload, cancellation);
         while (true)
         {
-            var frame = await ReceiveAsync(cancellation); if (frame.Id != 324) continue;
+            var frame = await ReceiveAsync(cancellation); if (frame.Id != AckWire.Id) continue;
             var b = frame.Payload;
-            if (Encoding.ASCII.GetString(b, 0, 16).TrimEnd('\0') != id) continue;
-            if (b[145] == 3) continue; // PARAM_ACK_IN_PROGRESS
-            return b[145] == 0;
+            if (Encoding.ASCII.GetString(b, AckWire.param_id, 16).TrimEnd('\0') != id) continue;
+            if (b[AckWire.param_result] == 3) continue; // PARAM_ACK_IN_PROGRESS
+            return b[AckWire.param_result] == 0;
         }
     }
 
