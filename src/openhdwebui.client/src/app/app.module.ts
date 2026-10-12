@@ -15,6 +15,7 @@ import { SystemComponent } from './system/system.component';
 import { UpdateComponent } from './update/update.component';
 import { FrontpageComponent } from './frontpage/frontpage.component';
 import { SettingsComponent } from './settings/settings.component';
+import { DeviceSettingsComponent } from './settings/device-settings.component';
 import { StatusComponent } from './status/status.component';
 import { HardwareComponent } from './hardware/hardware.component';
 
@@ -28,6 +29,7 @@ import { HardwareComponent } from './hardware/hardware.component';
         UpdateComponent,
         FrontpageComponent,
         SettingsComponent,
+        DeviceSettingsComponent,
         StatusComponent,
         HardwareComponent
     ],

@@ -5,7 +5,7 @@
       {{ status?.isAvailable ? 'SYSUTILS ONLINE' : 'SYSUTILS OFFLINE' }}
     </div>
     <h1>Hardware Detection</h1>
-    <p class="lead">Wi-Fi detection, hotspot settings, and connection status are served by openhd_sys_utils.</p>
+    <p class="lead">Review detected Wi-Fi hardware and connection status.</p>
   </div>
 
   <div class="hardware-grid">
@@ -269,53 +269,9 @@
     </ng-template>
 
     <article class="card">
-      <div class="card-header">
-        <div class="icon">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6 7h12M4 12h16M7 17h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <div>
-          <h2>Hotspot Settings</h2>
-          <p class="muted">Current hotspot strings and mode used by OpenHD.</p>
-        </div>
-      </div>
-
-      <div class="hotspot-form" *ngIf="hotspot?.isAvailable && hotspot as hotspotData; else hotspotUnavailable">
-        <label class="form-field">
-          <span>Hotspot mode</span>
-          <select [(ngModel)]="hotspotData.hotspotMode" [disabled]="loadingHotspot">
-            <option *ngFor="let option of hotspotModeOptions" [ngValue]="option.value">
-              {{ option.label }}
-            </option>
-          </select>
-        </label>
-        <label class="form-field">
-          <span>SSID</span>
-          <input type="text" [(ngModel)]="hotspotData.hotspotSsid" [disabled]="loadingHotspot">
-        </label>
-        <label class="form-field">
-          <span>Password</span>
-          <input type="password" [(ngModel)]="hotspotData.hotspotPassword" [disabled]="loadingHotspot">
-        </label>
-        <label class="form-field">
-          <span>Interface</span>
-          <input type="text" [(ngModel)]="hotspotData.hotspotInterfaceOverride" [disabled]="loadingHotspot">
-        </label>
-        <div class="hint-row">
-          <span>Last action: {{ hotspot?.action || 'load' }}</span>
-        </div>
-      </div>
-
-      <ng-template #hotspotUnavailable>
-        <p class="muted">OpenHD settings directory not reachable.</p>
-      </ng-template>
-
-      <div class="actions">
-        <button class="btn" (click)="refreshHotspot()" [disabled]="loadingHotspot || !hotspot?.isAvailable">Refresh</button>
-        <button class="btn subtle" (click)="clearHotspotOverrides()" [disabled]="loadingHotspot || !hotspot?.isAvailable">Reset overrides</button>
-        <button class="btn primary" (click)="saveHotspot()" [disabled]="loadingHotspot || !hotspot?.isAvailable">Save settings</button>
-      </div>
+      <h2>Hotspot settings</h2>
+      <p>Configure the hotspot using settings supported by the connected OpenHD device.</p>
+      <a class="btn primary" href="/settings">Open device settings</a>
     </article>
   </div>
 
