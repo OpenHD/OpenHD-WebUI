@@ -13,6 +13,7 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { NavMenuComponent } from './nav-menu/nav-menu.component';
 import { FilesComponent } from './files/files.component';
+import { LogsComponent } from './system/logs.component';
 import { SystemComponent } from './system/system.component';
 import { UpdateComponent } from './update/update.component';
 import { FrontpageComponent } from './frontpage/frontpage.component';
@@ -30,6 +31,7 @@ import { HardwareComponent } from './hardware/hardware.component';
         EthernetLinkComponent,
         FilesComponent,
         SystemComponent,
+        LogsComponent,
         UpdateComponent,
         FrontpageComponent,
         SettingsComponent,

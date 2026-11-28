@@ -6,7 +6,7 @@ import { ThemeService } from './theme.service';
 const headings: Record<string, [string, string]> = {
   status: ['System status', '\uf21e'], openhd: ['OpenHD', '\uf085'],
   connect: ['Connect', '\uf6ff'], hardware: ['Hardware', '\uf2db'],
-  system: ['Debug', '\uf188'], update: ['Updates', '\uf019']
+  logs: ['Logs', '\uf03a'], terminal: ['Terminal', '\uf120'], update: ['Updates', '\uf019']
 };
 
 @Component({ selector: 'app-root', templateUrl: './app.component.html' })

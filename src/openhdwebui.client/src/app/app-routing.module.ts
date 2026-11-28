@@ -2,6 +2,7 @@ import { OpenHdMenuComponent } from './openhd-menu.component';
 import { DeviceSettingsComponent } from './settings/device-settings.component';
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+import { LogsComponent } from './system/logs.component';
 import { FilesComponent } from './files/files.component';
 import { SystemComponent } from './system/system.component';
 import { UpdateComponent } from './update/update.component';
@@ -26,7 +27,9 @@ const routes: Routes =
   { path: 'settings', component: DeviceSettingsComponent },
   { path: 'connect', component: SettingsComponent },
   { path: 'hardware', component: HardwareComponent },
-  { path: 'system', component: SystemComponent },
+  { path: 'logs', component: LogsComponent },
+  { path: 'terminal', component: SystemComponent },
+  { path: 'system', redirectTo: 'terminal', pathMatch: 'full' },
   { path: 'update', component: UpdateComponent }
 ];
 

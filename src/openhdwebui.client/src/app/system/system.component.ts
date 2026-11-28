@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnDestroy, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Terminal } from 'xterm';
 import { FitAddon } from 'xterm-addon-fit';
@@ -8,7 +8,7 @@ import { FitAddon } from 'xterm-addon-fit';
   templateUrl: './system.component.html',
   styleUrls: ['./system.component.css']
 })
-export class SystemComponent implements OnInit, AfterViewInit {
+export class SystemComponent implements OnDestroy, AfterViewInit {
   private httpClient: HttpClient;
 
   public commands: SystemCommandDto[] = [];
@@ -32,7 +32,11 @@ export class SystemComponent implements OnInit, AfterViewInit {
     }, error => console.error(error));
   }
 
-  ngOnInit(): void {
+  private resizeObserver?: ResizeObserver;
+
+  ngOnDestroy(): void {
+    this.resizeObserver?.disconnect();
+    this.term.dispose();
   }
 
   ngAfterViewInit(): void {
@@ -71,7 +75,10 @@ export class SystemComponent implements OnInit, AfterViewInit {
       }
     });
 
-    window.addEventListener('resize', () => this.fitAddon.fit());
+    this.resizeObserver = new ResizeObserver(() => {
+      if (this.showTerminal) this.fitAddon.fit();
+    });
+    this.resizeObserver.observe(this.terminalDiv.nativeElement);
   }
 
   toggleTerminal(): void {
