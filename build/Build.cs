@@ -60,7 +60,9 @@ partial class Build : NukeBuild
     [MinVer]
     readonly MinVer MinVer;
 
+    bool IsSnapshot => Environment.GetEnvironmentVariable("GITHUB_REF_NAME") == "snapshots";
     string CurrentVersion => BuildVersion();
+    string DebianVersion => IsSnapshot ? $"1:{CurrentVersion}" : CurrentVersion;
 
     readonly AbsolutePath OutputPath;
     readonly AbsolutePath PublishPath;
@@ -131,7 +133,7 @@ partial class Build : NukeBuild
 
                 var debianDirectory = debPackDirectory / "DEBIAN";
                 debianDirectory.CreateOrCleanDirectory();
-                CreateControlFile(RootDirectory / "control.template", debianDirectory / "control", CurrentVersion, linuxArc);
+                CreateControlFile(RootDirectory / "control.template", debianDirectory / "control", DebianVersion, linuxArc);
 
                 CopyDebFile(debianDirectory, "postinst");
                 CopyDebFile(debianDirectory, "preinst");
@@ -156,7 +158,7 @@ partial class Build : NukeBuild
         .DependsOn(DebPack)
         .Executes(() =>
         {
-            var repoName = string.IsNullOrWhiteSpace(MinVer.MinVerPreRelease) ? Repo : DevRepo;
+            var repoName = IsSnapshot || !string.IsNullOrWhiteSpace(MinVer.MinVerPreRelease) ? DevRepo : Repo;
             foreach (var debFile in DebBuildPath.GlobFiles("*.deb"))
             {
                 Cloudsmith($"push deb openhd/{repoName}/any-distro/any-version {debFile.Name}", DebBuildPath);
@@ -165,6 +167,9 @@ partial class Build : NukeBuild
 
     string BuildVersion()
     {
+        if (IsSnapshot)
+            return $"0.0.{Environment.GetEnvironmentVariable("GITHUB_RUN_NUMBER")}";
+
         var baseVersion = MinVer.Version?.Split('-', 2)[0] ?? "0.0.0";
         if (!string.IsNullOrWhiteSpace(MinVer.MinVerPreRelease))
         {
