@@ -1,7 +1,11 @@
-h2 { font-size: 16px; margin-bottom: 12px; }
+header { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; }
+h2 { font-size: 18px; margin: 0; font-weight: 700; }
+.setting-count { padding: 8px 0; color: var(--muted); font-size: 12px; }
 .toolbar, .editor { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
 .toolbar label { display: grid; gap: 4px; color: var(--muted); }
-.toolbar { margin-bottom: 12px; }
+.toolbar { margin-bottom: 12px; padding: 12px; border: 1px solid var(--select-border); border-radius: 12px; }
+.setting-search { flex: 1; min-width: min(100%, 180px); }
+.setting-search input { width: 100%; }
 .setting {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 45%);

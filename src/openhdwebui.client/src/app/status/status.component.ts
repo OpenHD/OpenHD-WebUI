@@ -36,6 +36,35 @@ export class StatusComponent implements OnInit, OnDestroy {
     5805, 5825, 5845, 5865, 5885, 5905, 5925, 5945, 5965, 5985, 6005, 6025,
     6045, 6065, 6085
   ];
+  // Keep the same slot order as QOpenHD's OpenHD channels 1–7.
+  readonly openHdChannels = [5700, 5745, 5785, 5825, 5865, 5260, 5280];
+  readonly frequencyGroups = [
+    { label: 'OpenHD channels', frequencies: this.openHdChannels },
+    { label: '2.4 GHz', frequencies: this.rfChannelOptions.filter(mhz => mhz >= 2412 && mhz <= 2484) },
+    { label: '5.8 GHz', frequencies: this.rfChannelOptions.filter(mhz => mhz >= 5180 && mhz <= 5865) },
+    { label: 'All frequencies', frequencies: this.rfChannelOptions }
+  ];
+  frequencyGroup = this.frequencyGroups[0];
+  get pendingFrequencyOutsideGroup(): boolean {
+    return !!this.rfControlForm.frequencyMhz &&
+      !this.frequencyGroup.frequencies.includes(Number(this.rfControlForm.frequencyMhz));
+  }
+
+  get hasRfChanges(): boolean {
+    return Object.values(this.rfControlForm).some(value => value !== '');
+  }
+
+  frequencyLabel(mhz: number): string {
+    const slot = this.openHdChannels.indexOf(mhz);
+    return this.frequencyGroup === this.frequencyGroups[0] ?
+      `OpenHD ${slot + 1} · ${mhz} MHz` : `${mhz} MHz`;
+  }
+
+  discardRfChanges(): void {
+    this.rfControlForm = {interfaceName: '', frequencyMhz: '', channelWidthMhz: '', mcsIndex: '', powerLevel: ''};
+    this.rfControlError = '';
+    this.rfControlSuccess = '';
+  }
   readonly rfBandwidthOptions: number[] = [10, 20];
   readonly rfMcsOptions: number[] = Array.from({ length: 10 }, (_, index) => index);
   rfCurrent: RfCurrentValues = {};
@@ -554,7 +583,6 @@ export class StatusComponent implements OnInit, OnDestroy {
           this.rfControlDebug = response.debug;
           this.showRfDebug = !response.ok;
           if (response.ok) {
-            this.rfControlSuccess = response.message || 'RF settings applied.';
             if (payload.interfaceName) {
               this.rfCurrent.interfaceName = payload.interfaceName;
             }
@@ -570,6 +598,8 @@ export class StatusComponent implements OnInit, OnDestroy {
             if (payload.powerLevel) {
               this.rfCurrent.powerLevel = payload.powerLevel.toLowerCase();
             }
+            this.discardRfChanges();
+            this.rfControlSuccess = response.message || 'RF settings applied.';
           } else {
             this.rfControlError = response.message || 'Unable to apply RF settings.';
           }

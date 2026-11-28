@@ -185,17 +185,26 @@
     </article>
   </div>
 
-  <div class="link-grid menu-panel" *ngIf="section === 'link'">
+  <div class="link-grid" *ngIf="section === 'link'">
   <section class="menu-panel rf-panel">
     <h2><span class="glyph" aria-hidden="true">&#xf1eb;</span> WiFiBroadcast Link</h2>
-      <div class="radio-controls"><h3>Channel &amp; frequency</h3>
-      <div class="control-form">
+      <div class="radio-controls">
+        <label class="frequency-filter">
+          <span>Frequency group</span>
+          <select [(ngModel)]="frequencyGroup" [disabled]="rfControlSaving">
+            <option *ngFor="let group of frequencyGroups" [ngValue]="group">{{group.label}}</option>
+          </select>
+        </label>
+      <fieldset class="control-form" [disabled]="rfControlSaving">
 
         <label class="form-field">
-          <span>Channel (MHz)</span>
+          <span>Channel / frequency</span>
           <select [(ngModel)]="rfControlForm.frequencyMhz">
-            <option value="">{{ rfCurrentChannelLabel }}</option>
-            <option *ngFor="let freq of rfChannelOptions" [value]="freq">{{ freq }}</option>
+            <option value="">Keep current · {{ rfCurrentChannelLabel }}</option>
+            <option *ngIf="pendingFrequencyOutsideGroup" [value]="rfControlForm.frequencyMhz">
+              {{rfControlForm.frequencyMhz}} MHz · pending selection
+            </option>
+            <option *ngFor="let freq of frequencyGroup.frequencies" [value]="freq">{{frequencyLabel(freq)}}</option>
           </select>
         </label>
         <label class="form-field">
@@ -222,20 +231,19 @@
             <option value="high">High</option>
           </select>
         </label>
+      </fieldset>
       </div>
-
-      </div>
-      <details class="interface-options"><summary>Interface</summary>
+      <details class="interface-options"><summary>Advanced · radio interface</summary>
         <label class="form-field">
           <span>Interface (optional)</span>
-          <select [(ngModel)]="rfControlForm.interfaceName">
+          <select [(ngModel)]="rfControlForm.interfaceName" [disabled]="rfControlSaving">
             <option value="">{{ rfCurrentInterfaceLabel }}</option>
             <option *ngFor="let iface of rfInterfaceOptions" [value]="iface.value">{{ iface.label }}</option>
           </select>
         </label>
       </details>
-      <p class="success-text" *ngIf="rfControlSuccess">{{ rfControlSuccess }}</p>
-      <p class="error-text" *ngIf="rfControlError">{{ rfControlError }}</p>
+      <p class="success-text" role="status" *ngIf="rfControlSuccess">{{ rfControlSuccess }}</p>
+      <p class="error-text" role="alert" *ngIf="rfControlError">{{ rfControlError }}</p>
 
       <button class="btn subtle small" (click)="showRfDebug = !showRfDebug" *ngIf="rfControlDebug">
         {{ showRfDebug ? 'Hide debug' : 'Show debug' }}
@@ -264,9 +272,11 @@
       </div>
 
       <div class="actions">
-        <button class="btn" (click)="applyRfControl()" [disabled]="rfControlSaving">
-          {{ rfControlSaving ? 'Applying...' : 'Apply' }}
+        <button type="button" class="menu-action primary-action" (click)="applyRfControl()" [disabled]="rfControlSaving || !hasRfChanges">
+          {{ rfControlSaving ? 'Applying…' : 'Apply changes' }}
         </button>
+        <button type="button" class="menu-action" *ngIf="hasRfChanges"
+                (click)="discardRfChanges()" [disabled]="rfControlSaving">Discard changes</button>
       </div>
   </section>
 

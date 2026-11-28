@@ -1,24 +1,29 @@
 <section class="menu-panel" *ngIf="title">
-  <h2>{{title}} settings</h2>
-  <div class="toolbar">
+  <header>
+    <h2>{{title}} settings</h2>
+    <button type="button" class="menu-action" (click)="refresh()" [disabled]="busy">
+      <span class="glyph" aria-hidden="true">&#xf2f1;</span> Refresh
+    </button>
+  </header>
+  <div class="toolbar" *ngIf="camera || settings.length">
     <label *ngIf="camera">Camera
       <select [(ngModel)]="target" (ngModelChange)="query = ''; refresh()" [disabled]="busy">
         <option value="101/100">Camera 1</option><option value="101/101">Camera 2</option>
       </select>
     </label>
-    <button type="button" class="menu-action" (click)="refresh()" [disabled]="busy">Refresh</button>
     <label *ngIf="settings.length && groups.length > 1">Group
       <select aria-label="Group" [(ngModel)]="selectedGroup" [disabled]="!!query.trim()">
         <option *ngFor="let group of groups" [value]="group">{{group}}</option>
       </select>
     </label>
-    <label *ngIf="settings.length">Find a setting
+    <label class="setting-search" *ngIf="settings.length">Find a setting
       <input class="menu-input" type="search" [(ngModel)]="query" placeholder="Name, ID or group">
     </label>
   </div>
   <p role="status" *ngIf="message || busy">{{message || 'Contacting device…'}}</p>
   <ng-container *ngIf="visibleSettings as rows">
     <p *ngIf="!busy && !message && !rows.length">{{settings.length ? 'No matching settings.' : 'No settings reported.'}}</p>
+    <div class="setting-count" *ngIf="rows.length" role="status">{{rows.length}} {{rows.length === 1 ? 'setting' : 'settings'}}</div>
     <div *ngFor="let s of rows" class="setting">
       <div>
         <label [for]="'value-' + s.id">{{s.label || s.id}}</label>
