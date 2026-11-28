@@ -168,7 +168,7 @@ partial class Build : NukeBuild
     string BuildVersion()
     {
         if (IsSnapshot)
-            return $"0.0.{Environment.GetEnvironmentVariable("GITHUB_RUN_NUMBER")}";
+            return $"4.2.{Environment.GetEnvironmentVariable("GITHUB_RUN_NUMBER")}";
 
         var baseVersion = MinVer.Version?.Split('-', 2)[0] ?? "0.0.0";
         if (!string.IsNullOrWhiteSpace(MinVer.MinVerPreRelease))
