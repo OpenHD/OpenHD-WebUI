@@ -1,4 +1,19 @@
-<app-nav-menu></app-nav-menu>
-<main class="container-fluid">
-  <router-outlet></router-outlet>
-</main>
+<div class="console-layout">
+  <app-nav-menu></app-nav-menu>
+  <div class="content-frame">
+    <header class="menu-header" *ngIf="heading | async as page">
+      <span class="page-icon glyph" aria-hidden="true">{{page[1]}}</span>
+      <h1>{{page[0]}}</h1>
+      <div class="header-readings" aria-label="Link telemetry unavailable">
+        <span title="Received link bitrate unavailable"><i class="glyph">&#xf0c1;</i> -- Mbit/s</span>
+        <span title="Round-trip time unavailable"><i class="glyph">&#xf1da;</i> -- ms</span>
+        <span title="Video format unavailable"><i class="glyph">&#xf03d;</i> --</span>
+      </div>
+      <time>{{clock | async | date:'HH:mm'}}</time>
+      <a class="glyph header-action" routerLink="/system" title="Debug" aria-label="Debug">&#xf188;</a>
+      <button type="button" class="glyph" aria-label="Reload page" title="Reload page" (click)="reload()">&#xf2f1;</button>
+      <button type="button" class="glyph" aria-label="Dark mode" title="Dark mode" [attr.aria-pressed]="theme.isDark" (click)="theme.toggle()">{{theme.isDark ? '&#xf185;' : '&#xf186;'}}</button>
+    </header>
+    <main><router-outlet></router-outlet></main>
+  </div>
+</div>

@@ -1,13 +1,21 @@
-import { HttpClient } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter, map, startWith, timer } from 'rxjs';
+import { ThemeService } from './theme.service';
 
-@Component({
-  selector: 'app-root',
-  templateUrl: './app.component.html'
-})
+const headings: Record<string, [string, string]> = {
+  status: ['System status', '\uf21e'], openhd: ['OpenHD', '\uf085'],
+  connect: ['Connect', '\uf6ff'], hardware: ['Hardware', '\uf2db'],
+  system: ['Debug', '\uf188'], update: ['Updates', '\uf019']
+};
+
+@Component({ selector: 'app-root', templateUrl: './app.component.html' })
 export class AppComponent {
-  
-  constructor(private http: HttpClient) {}
-
-  title = 'openhdwebui.client';
+  readonly clock = timer(0, 15000).pipe(map(() => new Date()));
+  readonly heading = this.router.events.pipe(
+    filter(event => event instanceof NavigationEnd), startWith(null),
+    map(() => headings[this.router.url.split(/[/?#]/)[1]] ?? headings['status'])
+  );
+  constructor(private router: Router, public theme: ThemeService) {}
+  reload(): void { window.location.reload(); }
 }

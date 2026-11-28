@@ -7,16 +7,13 @@ export class ThemeService {
   isDark = true;
 
   constructor() {
-    document.body.classList.add('dark-theme');
+    try { this.isDark = localStorage.getItem('openhd-theme') !== 'light'; } catch {}
+    document.body.classList.toggle('dark-theme', this.isDark);
   }
 
   toggle(): void {
     this.isDark = !this.isDark;
-    const body = document.body;
-    if (this.isDark) {
-      body.classList.add('dark-theme');
-    } else {
-      body.classList.remove('dark-theme');
-    }
+    document.body.classList.toggle('dark-theme', this.isDark);
+    try { localStorage.setItem('openhd-theme', this.isDark ? 'dark' : 'light'); } catch {}
   }
 }

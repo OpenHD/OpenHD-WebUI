@@ -1,17 +1,29 @@
 <section class="status-page">
-  <div class="status-hero">
-    <div class="status-chip-group">
-      <div class="status-chip"
-           [class.ok]="status?.hasData && !status?.hasError"
-           [class.error]="status?.hasError">
-        <span class="dot"></span>
-        {{ statusBadge }}
+  <div class="status-grid" [class.units]="section === 'status'" *ngIf="section !== 'link'">
+    <ng-container *ngIf="section === 'status'">
+    <article class="unit-card" *ngFor="let unit of units">
+      <header>
+        <span class="unit-icon glyph" aria-hidden="true">{{unit.icon}}</span>
+        <div>
+          <h2>{{unit.title}}</h2>
+          <span class="health" [class.ok]="runMode?.mode === unit.id && status?.hasData && !status?.hasError"
+                [class.error]="runMode?.mode === unit.id && status?.hasError">
+            {{runMode?.mode === unit.id ? (statusBadge === 'Ready' ? 'Online' : statusBadge) : 'Not reported'}}
+          </span>
+        </div>
+      </header>
+      <div class="unit-row" *ngFor="let row of (unit.id === 'fc' ? flightRows : radioRows)">
+        <span class="glyph" aria-hidden="true">{{row[1]}}</span><span>{{row[0]}}</span>
+        <span>{{unitValue(unit.id, row[0])}}</span>
       </div>
-      <div class="mode-chip"
-           [class.disabled]="!runMode?.isAvailable"
-           (click)="toggleModeMenu()">
-        <span class="mode-label">{{ runModeLabel }}</span>
-        <span class="mode-chevron">▾</span>
+      <details class="unit-details"><summary>Details</summary>
+        <ng-container *ngIf="runMode?.mode === unit.id || (unit.id === 'air' && runMode?.mode !== 'ground' && runMode?.mode !== 'air'); else remoteDetails">
+      <div class="unit-row"><span class="glyph" aria-hidden="true">&#xf085;</span> Run mode
+      <div class="mode-control">
+        <button type="button" class="mode-chip" [disabled]="!runMode?.isAvailable || isUpdatingRunMode"
+                [attr.aria-expanded]="showModeMenu" (click)="toggleModeMenu()">
+          {{ runModeLabel }} <span aria-hidden="true">&#9662;</span>
+        </button>
         <div class="mode-menu" *ngIf="showModeMenu && runMode?.isAvailable">
           <button type="button"
                   class="mode-option"
@@ -33,29 +45,9 @@
           </button>
         </div>
       </div>
-    </div>
-
-    <h1>OpenHD Status</h1>
-    <p class="lead">{{ statusTitle }}</p>
-  </div>
-
-  <div class="status-grid">
-    <article class="status-card"
-             [class.ok]="status?.hasData && !status?.hasError"
-             [class.error]="status?.hasError">
-      <div class="card-header">
-        <div class="icon">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 3v4m0 10v4M4.9 4.9l2.8 2.8m8.6 8.6 2.8 2.8M3 12h4m10 0h4M4.9 19.1l2.8-2.8m8.6-8.6 2.8-2.8"
-                  fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-            <circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
-          </svg>
-        </div>
-        <div>
-          <h2>System State</h2>
-          <p class="muted">{{ statusSummary }}</p>
-        </div>
       </div>
+      <p class="error-text" *ngIf="runModeError" role="alert">{{runModeError}}</p>
+      <p *ngIf="runModeMessage" role="status">{{runModeMessage}}</p>
 
       <div class="status-rows">
         <div class="status-row">
@@ -66,7 +58,7 @@
           <span class="label">Description</span>
           <span class="value">{{ status?.description || '—' }}</span>
         </div>
-        <div class="status-row">
+        <div class="status-row" *ngIf="status?.message">
           <span class="label">Message</span>
           <span class="value">{{ status?.message || '—' }}</span>
         </div>
@@ -80,112 +72,24 @@
         </div>
       </div>
 
-      <div class="partition-progress" *ngIf="isPartitioning">
+        </ng-container>
+        <ng-template #remoteDetails>
+          <p>Telemetry for this {{unit.id === 'fc' ? 'flight controller' : 'unit'}} is unavailable.</p>
+          <a *ngIf="unit.id !== 'fc'" [routerLink]="['/openhd', unit.id]">Open {{unit.id}} settings</a>
+        </ng-template>
+      </details>
+      <div class="partition-progress" *ngIf="isPartitioning && runMode?.mode === unit.id">
         <div class="progress-label">Partitioning in progress</div>
         <div class="progress-track" role="progressbar" aria-label="Partitioning progress">
           <span class="progress-fill"></span>
         </div>
       </div>
     </article>
+    </ng-container>
 
-    <article class="status-card secondary">
-      <div class="card-header">
-        <div class="icon soft">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 8h16M7 12h10M9 16h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-            <circle cx="6" cy="8" r="1.5" fill="currentColor"/>
-            <circle cx="18" cy="8" r="1.5" fill="currentColor"/>
-            <circle cx="9" cy="12" r="1.5" fill="currentColor"/>
-            <circle cx="15" cy="12" r="1.5" fill="currentColor"/>
-            <circle cx="11" cy="16" r="1.5" fill="currentColor"/>
-            <circle cx="13" cy="16" r="1.5" fill="currentColor"/>
-          </svg>
-        </div>
-        <div>
-          <h2>Live RF Control</h2>
-          <p class="muted">Apply channel, bandwidth, MCS, and power on the fly.</p>
-        </div>
-      </div>
 
-      <div class="control-form">
-        <label class="form-field">
-          <span>Interface (optional)</span>
-          <select [(ngModel)]="rfControlForm.interfaceName">
-            <option value="">{{ rfCurrentInterfaceLabel }}</option>
-            <option *ngFor="let iface of rfInterfaceOptions" [value]="iface.value">{{ iface.label }}</option>
-          </select>
-        </label>
-        <label class="form-field">
-          <span>Channel (MHz)</span>
-          <select [(ngModel)]="rfControlForm.frequencyMhz">
-            <option value="">{{ rfCurrentChannelLabel }}</option>
-            <option *ngFor="let freq of rfChannelOptions" [value]="freq">{{ freq }}</option>
-          </select>
-        </label>
-        <label class="form-field">
-          <span>Bandwidth (MHz)</span>
-          <select [(ngModel)]="rfControlForm.channelWidthMhz">
-            <option value="">{{ rfCurrentBandwidthLabel }}</option>
-            <option *ngFor="let width of rfBandwidthOptions" [value]="width">{{ width }}</option>
-          </select>
-        </label>
-        <label class="form-field">
-          <span>MCS index</span>
-          <select [(ngModel)]="rfControlForm.mcsIndex">
-            <option value="">{{ rfCurrentMcsLabel }}</option>
-            <option *ngFor="let mcs of rfMcsOptions" [value]="mcs">{{ mcs }}</option>
-          </select>
-        </label>
-        <label class="form-field">
-          <span>Power</span>
-          <select [(ngModel)]="rfControlForm.powerLevel">
-            <option value="">{{ rfCurrentPowerLabel }}</option>
-            <option value="lowest">Lowest</option>
-            <option value="low">Low</option>
-            <option value="mid">Mid</option>
-            <option value="high">High</option>
-          </select>
-        </label>
-      </div>
 
-      <p class="muted">Leave a field blank to keep the current value.</p>
-      <p class="success-text" *ngIf="rfControlSuccess">{{ rfControlSuccess }}</p>
-      <p class="error-text" *ngIf="rfControlError">{{ rfControlError }}</p>
-
-      <button class="btn subtle small" (click)="showRfDebug = !showRfDebug" *ngIf="rfControlDebug">
-        {{ showRfDebug ? 'Hide debug' : 'Show debug' }}
-      </button>
-      <div class="debug-panel" *ngIf="showRfDebug && rfControlDebug">
-        <div class="debug-row">
-          <span class="label">Socket available</span>
-          <span class="value">{{ rfControlDebug.socketAvailable ? 'Yes' : 'No' }}</span>
-        </div>
-        <div class="debug-row">
-          <span class="label">Attempts</span>
-          <span class="value">{{ rfControlDebug.attempts ?? 0 }}</span>
-        </div>
-        <div class="debug-row">
-          <span class="label">Elapsed</span>
-          <span class="value">{{ rfControlDebug.elapsedMs ?? 0 }} ms</span>
-        </div>
-        <div class="debug-block" *ngIf="rfControlDebug.requestPayload">
-          <div class="label">Request payload</div>
-          <pre>{{ rfControlDebug.requestPayload }}</pre>
-        </div>
-        <div class="debug-block" *ngIf="rfControlDebug.responsePayload">
-          <div class="label">Response payload</div>
-          <pre>{{ rfControlDebug.responsePayload }}</pre>
-        </div>
-      </div>
-
-      <div class="actions">
-        <button class="btn" (click)="applyRfControl()" [disabled]="rfControlSaving">
-          {{ rfControlSaving ? 'Applying...' : 'Apply' }}
-        </button>
-      </div>
-    </article>
-
-    <article class="status-card storage">
+    <article class="menu-panel status-card storage" *ngIf="section === 'storage'">
       <div class="card-header">
         <div class="icon">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -201,7 +105,7 @@
         </div>
       </div>
 
-      <div class="resize-prompt" *ngIf="showResizePrompt; else noResize">
+      <div class="resize-prompt" *ngIf="showResizePrompt">
         <div class="prompt-title">{{ resizableLabel() }}</div>
         <p class="muted">Only the last FAT32 partition next to free space can be expanded.</p>
         <div class="prompt-actions">
@@ -218,7 +122,6 @@
         <p class="error-text" *ngIf="resizeError">{{ resizeError }}</p>
       </div>
 
-      <ng-template #noResize>
         <div class="resize-summary">
           <div class="resize-summary-card">
             <div class="prompt-title">Recordings free space</div>
@@ -226,15 +129,15 @@
           </div>
           <div class="resize-summary-card" *ngIf="partitionReport?.recordings">
             <div class="prompt-title">Recordings</div>
-            <div class="file-list" *ngIf="partitionReport?.recordings?.files?.length; else noRecordings">
-              <div class="file-row" *ngFor="let file of partitionReport?.recordings?.files">{{ file }}</div>
+            <div *ngIf="partitionReport?.recordings?.files?.length; else noRecordings">
+              <a *ngIf="isAir; else countOnly" routerLink="/openhd/storage/videos">Browse recordings ({{partitionReport?.recordings?.files?.length}})</a>
+              <ng-template #countOnly>{{partitionReport?.recordings?.files?.length}} files</ng-template>
             </div>
             <ng-template #noRecordings>
               <p class="muted">No recordings saved.</p>
             </ng-template>
           </div>
         </div>
-      </ng-template>
 
       <p class="error-text" *ngIf="partitionError">{{ partitionError }}</p>
 
@@ -280,6 +183,94 @@
         <p class="muted" *ngIf="showResizePrompt">No partitions detected yet.</p>
       </ng-template>
     </article>
+  </div>
+
+  <div class="link-grid menu-panel" *ngIf="section === 'link'">
+  <section class="menu-panel rf-panel">
+    <h2><span class="glyph" aria-hidden="true">&#xf1eb;</span> WiFiBroadcast Link</h2>
+      <div class="radio-controls"><h3>Channel &amp; frequency</h3>
+      <div class="control-form">
+
+        <label class="form-field">
+          <span>Channel (MHz)</span>
+          <select [(ngModel)]="rfControlForm.frequencyMhz">
+            <option value="">{{ rfCurrentChannelLabel }}</option>
+            <option *ngFor="let freq of rfChannelOptions" [value]="freq">{{ freq }}</option>
+          </select>
+        </label>
+        <label class="form-field">
+          <span>Bandwidth (MHz)</span>
+          <select [(ngModel)]="rfControlForm.channelWidthMhz">
+            <option value="">{{ rfCurrentBandwidthLabel }}</option>
+            <option *ngFor="let width of rfBandwidthOptions" [value]="width">{{ width }}</option>
+          </select>
+        </label>
+        <label class="form-field">
+          <span>MCS index</span>
+          <select [(ngModel)]="rfControlForm.mcsIndex">
+            <option value="">{{ rfCurrentMcsLabel }}</option>
+            <option *ngFor="let mcs of rfMcsOptions" [value]="mcs">{{ mcs }}</option>
+          </select>
+        </label>
+        <label class="form-field">
+          <span>Power</span>
+          <select [(ngModel)]="rfControlForm.powerLevel">
+            <option value="">{{ rfCurrentPowerLabel }}</option>
+            <option value="lowest">Lowest</option>
+            <option value="low">Low</option>
+            <option value="mid">Mid</option>
+            <option value="high">High</option>
+          </select>
+        </label>
+      </div>
+
+      </div>
+      <details class="interface-options"><summary>Interface</summary>
+        <label class="form-field">
+          <span>Interface (optional)</span>
+          <select [(ngModel)]="rfControlForm.interfaceName">
+            <option value="">{{ rfCurrentInterfaceLabel }}</option>
+            <option *ngFor="let iface of rfInterfaceOptions" [value]="iface.value">{{ iface.label }}</option>
+          </select>
+        </label>
+      </details>
+      <p class="success-text" *ngIf="rfControlSuccess">{{ rfControlSuccess }}</p>
+      <p class="error-text" *ngIf="rfControlError">{{ rfControlError }}</p>
+
+      <button class="btn subtle small" (click)="showRfDebug = !showRfDebug" *ngIf="rfControlDebug">
+        {{ showRfDebug ? 'Hide debug' : 'Show debug' }}
+      </button>
+      <div class="debug-panel" *ngIf="showRfDebug && rfControlDebug">
+        <div class="debug-row">
+          <span class="label">Socket available</span>
+          <span class="value">{{ rfControlDebug.socketAvailable ? 'Yes' : 'No' }}</span>
+        </div>
+        <div class="debug-row">
+          <span class="label">Attempts</span>
+          <span class="value">{{ rfControlDebug.attempts ?? 0 }}</span>
+        </div>
+        <div class="debug-row">
+          <span class="label">Elapsed</span>
+          <span class="value">{{ rfControlDebug.elapsedMs ?? 0 }} ms</span>
+        </div>
+        <div class="debug-block" *ngIf="rfControlDebug.requestPayload">
+          <div class="label">Request payload</div>
+          <pre>{{ rfControlDebug.requestPayload }}</pre>
+        </div>
+        <div class="debug-block" *ngIf="rfControlDebug.responsePayload">
+          <div class="label">Response payload</div>
+          <pre>{{ rfControlDebug.responsePayload }}</pre>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" (click)="applyRfControl()" [disabled]="rfControlSaving">
+          {{ rfControlSaving ? 'Applying...' : 'Apply' }}
+        </button>
+      </div>
+  </section>
+
+  <app-ethernet-link></app-ethernet-link>
   </div>
 
   <div class="status-footer">

@@ -22,6 +22,9 @@ public class NetworkController : ControllerBase
         return _service.GetNetworkInfo();
     }
 
+    [HttpGet("ethernet-status")]
+    public EthernetPortStatus[] GetEthernetStatus() => NetworkInfoService.ReadEthernetStatus();
+
     [HttpPost("ethernet")]
     public async Task<IActionResult> SetEthernet([FromBody] SetIpRequest request)
     {

@@ -9,8 +9,39 @@ using OpenHdWebUi.Server.Models;
 
 namespace OpenHdWebUi.Server.Services.Network;
 
+public record EthernetPortStatus(string Name, string? State, long? SpeedMbps, string? Duplex,
+    long? RxBytes, long? TxBytes);
+
 public class NetworkInfoService
 {
+    public static EthernetPortStatus[] ReadEthernetStatus()
+    {
+        const string root = "/sys/class/net";
+        if (!Directory.Exists(root)) return Array.Empty<EthernetPortStatus>();
+        var ports = new List<EthernetPortStatus>();
+        foreach (var path in Directory.GetDirectories(root))
+        {
+            if (!Directory.Exists(Path.Combine(path, "device")) ||
+                Directory.Exists(Path.Combine(path, "wireless")) || Directory.Exists(Path.Combine(path, "phy80211")) ||
+                ReadAttribute(path, "type") != "1") continue;
+
+            long? Number(string attribute) =>
+                long.TryParse(ReadAttribute(path, attribute), out var value) && value >= 0 ? value : null;
+
+            ports.Add(new EthernetPortStatus(Path.GetFileName(path), ReadAttribute(path, "operstate"),
+                Number("speed"), ReadAttribute(path, "duplex"), Number("statistics/rx_bytes"),
+                Number("statistics/tx_bytes")));
+        }
+        return ports.OrderBy(p => p.Name).ToArray();
+    }
+
+    private static string? ReadAttribute(string path, string attribute)
+    {
+        try { return File.ReadAllText(Path.Combine(path, attribute)).Trim(); }
+        catch (IOException) { return null; }
+        catch (UnauthorizedAccessException) { return null; }
+    }
+
     public NetworkInfoDto GetNetworkInfo()
     {
         var wifi = GetWifiInterfaces();

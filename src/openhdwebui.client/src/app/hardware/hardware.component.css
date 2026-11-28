@@ -2,30 +2,13 @@
   display: block;
 }
 
-.hardware-page {
-  min-height: 100vh;
-  padding: 3.5rem 1.5rem 4rem;
-  color: var(--text-color);
-  background:
-    radial-gradient(900px 400px at 15% -10%, rgba(0, 166, 242, 0.16), transparent 60%),
-    radial-gradient(800px 500px at 85% -5%, rgba(0, 166, 242, 0.08), transparent 60%);
-}
 
-.hardware-hero {
-  max-width: 920px;
-  margin: 0 auto 2.5rem;
-  text-align: center;
-}
 
-.hardware-hero h1 {
-  font-size: clamp(2rem, 4vw, 2.8rem);
-  margin: 0.4rem 0 0.8rem;
-}
+.hardware-hero { margin-bottom: 16px; }
 
-.lead {
-  font-size: 1.05rem;
-  color: color-mix(in srgb, var(--text-color) 80%, transparent);
-}
+
+
+.lead { font-size: 13px; color: var(--muted); margin: 4px 0; }
 
 .chip {
   display: inline-flex;
@@ -62,21 +45,12 @@
 .hardware-grid {
   display: grid;
   gap: 1.5rem;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   max-width: 1200px;
   margin: 0 auto 2rem;
 }
 
-.card {
-  background: var(--hero-bg);
-  border: 1px solid rgba(0, 166, 242, 0.25);
-  border-radius: 1.25rem;
-  padding: 1.5rem;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
-  display: flex;
-  flex-direction: column;
-  gap: 1.2rem;
-}
+.card { display: flex; flex-direction: column; gap: 16px; color: inherit; }
 
 .artosyn-card {
   border-color: rgba(0, 186, 120, 0.45);

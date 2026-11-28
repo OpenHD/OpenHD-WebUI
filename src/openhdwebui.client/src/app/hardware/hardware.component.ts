@@ -7,6 +7,7 @@ import { HttpClient } from '@angular/common/http';
   styleUrls: ['./hardware.component.css']
 })
 export class HardwareComponent implements OnInit, OnDestroy {
+  view: 'adapters' | 'configuration' | 'profiles' = 'adapters';
   public status?: IOpenHdStatus;
   public errorHistory: StatusEntry[] = [];
   public wifi?: WifiInfoDto;

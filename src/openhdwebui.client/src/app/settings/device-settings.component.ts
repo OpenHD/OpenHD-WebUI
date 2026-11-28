@@ -1,4 +1,5 @@
-import { Component, Input, OnChanges, OnInit, OnDestroy } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Subscription } from 'rxjs';
 
@@ -12,56 +13,64 @@ interface DeviceSetting {
 
 @Component({
   selector: 'app-device-settings',
-  template: `<section class="card">
-    <h3>Connected OpenHD settings</h3>
-    <select [(ngModel)]="target" (ngModelChange)="refresh()" [disabled]="busy">
-      <option value="101/191">Air</option><option value="100/191">Ground</option>
-      <option value="101/100">Camera 1</option><option value="101/101">Camera 2</option>
-    </select>
-    <button (click)="refresh()" [disabled]="busy">Refresh</button>
-    <p *ngIf="message" role="status">{{message}}</p>
-    <div *ngFor="let s of settings" class="device-setting">
-      <label>{{s.label || s.id}} <small>{{s.id}}</small></label>
-      <p>{{s.description}}</p>
-      <p *ngIf="s.reason">{{s.reason}}</p>
-      <select *ngIf="s.choices?.length" [(ngModel)]="s.value" [disabled]="busy || s.readOnly || s.writable === false">
-        <option *ngFor="let c of s.choices" [ngValue]="c.value">{{c.label}}</option>
-      </select>
-      <input *ngIf="!s.choices?.length" [(ngModel)]="s.value" [type]="s.type === 'int32' ? 'number' : 'text'"
-        [min]="s.minimum ?? null" [max]="s.maximum ?? null" [disabled]="busy || s.readOnly || s.writable === false">
-      <button *ngIf="!s.readOnly && s.writable !== false" [disabled]="busy" (click)="save(s)">Apply</button>
-      <small *ngIf="s.requiresReboot">Reboot required after applying</small>
-    </div>
-  </section>`,
-  styles: [`.device-setting {padding: 12px 0; border-bottom: 1px solid #8884} small {opacity: .7} p {margin: 6px 0}`]
+  templateUrl: './device-settings.component.html',
+  styleUrls: ['./device-settings.component.css']
 })
-export class DeviceSettingsComponent implements OnChanges, OnInit, OnDestroy {
-  @Input() role?: string;
+export class DeviceSettingsComponent implements OnInit, OnDestroy {
+  readonly title: string;
+  readonly camera: boolean;
   target = '101/191'; settings: DeviceSetting[] = []; busy = false; message = '';
-  private generation = 0;
+  query = '';
+  groups: string[] = [];
+  selectedGroup = '';
+  groupName(s: DeviceSetting): string { return s.group?.trim() || 'General'; }
+  get visibleSettings(): DeviceSetting[] {
+    const term = this.query.trim().toLowerCase();
+    return term ? this.settings.filter(s =>
+      [s.label, s.id, s.group].some(value => value?.toLowerCase().includes(term))) :
+      this.settings.filter(s => this.groupName(s) === this.selectedGroup);
+  }
   private pending?: Subscription;
-  constructor(private readonly http: HttpClient) {}
-  ngOnInit(): void { this.refresh(); }
-  ngOnChanges(): void {
-    this.target = this.role === 'ground' ? '100/191' : this.role === 'record' ? '101/100' : '101/191';
+  constructor(private readonly http: HttpClient, route: ActivatedRoute, private router: Router) {
+    this.title = route.snapshot.data['title'] ?? '';
+    this.camera = this.title === 'Camera';
+    this.target = route.snapshot.data['target'] ?? '101/191';
+  }
+  ngOnInit(): void {
+    if (!this.title) {
+      const open = (tab: string) => this.router.navigate(['/openhd', tab], {replaceUrl: true});
+      this.pending = this.http.get<{mode: string}>('/api/air-ground').subscribe({
+        next: unit => open(unit.mode === 'ground' ? 'ground' : unit.mode === 'record' ? 'camera' : 'air'),
+        error: () => open('air')
+      });
+      return;
+    }
     this.refresh();
   }
   ngOnDestroy(): void { this.pending?.unsubscribe(); }
-  clear(): void { this.generation++; this.settings = []; this.message = ''; }
   refresh(): void {
     this.pending?.unsubscribe();
-    const target = this.target, generation = ++this.generation;
-    this.settings = []; this.busy = true;
+    const target = this.target;
+    this.settings = []; this.message = ''; this.busy = true;
     this.pending = this.http.get<{version: number; settings: DeviceSetting[]}>(`/api/device-settings/${target}`).subscribe({
-      next: r => { this.busy = false; if (generation === this.generation) { this.settings = r.settings; this.message = ''; } },
-      error: e => { this.busy = false; if (generation === this.generation) this.message = e.error?.message || 'Device settings unavailable'; }
+      next: result => {
+        this.busy = false;
+        this.settings = result.settings;
+        this.groups = Array.from(new Set(this.settings.map(s => this.groupName(s))));
+        if (!this.groups.includes(this.selectedGroup)) this.selectedGroup = this.groups[0] ?? '';
+        this.message = '';
+      },
+      error: error => {
+        this.busy = false;
+        this.message = error.error?.message || 'Device settings unavailable';
+      }
     });
   }
   save(s: DeviceSetting): void {
     const target = this.target;
     this.busy = true;
     const value = s.type === 'int32' ? Number(s.value) : String(s.value);
-    this.http.put(`/api/device-settings/${target}/${encodeURIComponent(s.id)}`, {value}).subscribe({
+    this.pending = this.http.put(`/api/device-settings/${target}/${encodeURIComponent(s.id)}`, {value}).subscribe({
       next: () => { this.busy = false; if (target === this.target) this.refresh(); },
       error: e => { this.busy = false; this.message = e.error?.message || 'Setting was not accepted'; }
     });

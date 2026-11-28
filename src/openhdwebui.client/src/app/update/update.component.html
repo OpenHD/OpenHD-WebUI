@@ -1,10 +1,9 @@
 <section class="update-page">
   <div class="update-hero">
-    <h1>Updates</h1>
     <p class="lead">Upload an update ZIP or run the regular update mechanism. The UI only shows whether it is currently running.</p>
   </div>
 
-  <article class="update-card">
+  <article class="menu-panel update-card">
     <div class="status-row">
       <span class="label">Update state</span>
       <span class="state-chip" [class.running]="info?.isUpdating">{{ updateStateLabel }}</span>
@@ -21,7 +20,7 @@
     <p class="error-text" *ngIf="infoError">{{ infoError }}</p>
   </article>
 
-  <article class="update-card">
+  <article class="menu-panel update-card">
     <h2>Upload ZIP</h2>
     <p class="muted">Select an update ZIP and upload it before starting the regular update request.</p>
     <div class="upload-row">

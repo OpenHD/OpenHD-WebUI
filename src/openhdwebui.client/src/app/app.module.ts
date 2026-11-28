@@ -1,3 +1,5 @@
+import { EthernetLinkComponent } from './status/ethernet-link.component';
+import { OpenHdMenuComponent } from './openhd-menu.component';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
@@ -24,6 +26,8 @@ import { HardwareComponent } from './hardware/hardware.component';
     declarations: [
         AppComponent,
         NavMenuComponent,
+        OpenHdMenuComponent,
+        EthernetLinkComponent,
         FilesComponent,
         SystemComponent,
         UpdateComponent,

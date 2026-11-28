@@ -1,85 +1,12 @@
-<!-- Loading Indicator with Inline Animation -->
-<div *ngIf="!files?.length" style="
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
-  font-family: Arial, sans-serif;
-  color: #fff;">
-  <div style="font-size: 1.5rem; font-weight: bold; color: #fff; display: flex; align-items: center;">
-    Loading
-    <span style="
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      background-color: #fff;
-      border-radius: 50%;
-      margin-left: 5px;
-      animation: loadingDot 1s infinite alternate;"></span>
-    <span style="
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      background-color: #fff;
-      border-radius: 50%;
-      margin-left: 5px;
-      animation: loadingDot 1s infinite alternate;
-      animation-delay: 0.2s;"></span>
-    <span style="
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      background-color: #fff;
-      border-radius: 50%;
-      margin-left: 5px;
-      animation: loadingDot 1s infinite alternate;
-      animation-delay: 0.4s;"></span>
-  </div>
-  <div style="margin-top: 1rem; font-size: 1rem; color: #666; text-align: center;">
-  </div>
+<h2>Recordings</h2>
+<p *ngIf="loading" role="status">Loading recordings…</p>
+<p *ngIf="error" role="alert">{{error}} <button class="menu-action" (click)="refresh()">Refresh</button></p>
+<p *ngIf="!loading && !error && !files.length">No recordings saved.</p>
+<div class="recordings">
+  <article class="menu-panel" *ngFor="let file of files">
+    <video controls preload="metadata" [attr.aria-label]="file.fileName" [src]="file.downloadPath"></video>
+    <h2>{{file.fileName}}</h2>
+    <a class="menu-action" [href]="file.downloadPath" download>Download</a>
+    <button class="menu-action" (click)="onDeleteClick(file.fileName)">Delete</button>
+  </article>
 </div>
-
-<!-- File Display Section -->
-<div class="album py-5 bg-light" *ngIf="files.length">
-  <div class="container-fluid container-xl px-4">
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xxl-5 g-4">
-      <div class="col" *ngFor="let file of files">
-        <div class="card shadow-sm">
-          <video
-            class="bd-placeholder-img card-img-top"
-            width="100%"
-            height="225"
-            role="img"
-            aria-label="Placeholder: Thumbnail"
-            preserveAspectRatio="xMidYMid slice"
-            focusable="false"
-            controls>
-            <source src="{{ file.downloadPath }}" type="video/mp4">
-          </video>
-
-          <div class="card-body">
-            <p class="card-text">{{ file.fileName }}</p>
-            <div class="d-flex justify-content-between align-items-center">
-              <div class="btn-group">
-                <a href="{{ file.downloadPath }}" class="btn btn-primary" download>Download</a>
-                <a class="btn btn-danger" (click)="onDeleteClick(file.fileName)">Delete</a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<style>
-  /* Animation Keyframes */
-  @keyframes loadingDot {
-    0% {
-      transform: translateY(0);
-    }
-    100% {
-      transform: translateY(-10px);
-    }
-  }
-</style>

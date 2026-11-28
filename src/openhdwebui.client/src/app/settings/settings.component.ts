@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { forkJoin } from 'rxjs';
-import { ThemeService } from '../theme.service';
 import {
   CAMERA_TYPE_OPTIONS,
   SETTINGS_METADATA,
@@ -180,20 +179,18 @@ export class SettingsComponent implements OnInit {
       : null;
   }
 
-  constructor(public themeService: ThemeService, private http: HttpClient) {}
+  constructor(private http: HttpClient) {}
+
+  networkError = '';
 
   ngOnInit(): void {
     this.loadNetworkInformation();
-    this.loadSettingFiles();
-    this.loadCameraSetupInfo();
-    this.loadRunMode();
-    this.loadSysutilDebug();
-    this.loadPlatformInfo();
+    this.http.get<RunModeInfo>('/api/air-ground').subscribe({
+      next: info => this.runMode = info,
+      error: () => this.runMode = undefined
+    });
   }
 
-  onThemeToggle(): void {
-    this.themeService.toggle();
-  }
 
   get groupedSettings(): { title: string; items: SettingFileSummary[] }[] {
     const groups = new Map<string, SettingFileSummary[]>();
@@ -522,7 +519,7 @@ export class SettingsComponent implements OnInit {
   private loadNetworkInformation(): void {
     this.http.get<NetworkInfo>('/api/network/info').subscribe(result => {
       this.network = result;
-    }, error => console.error(error));
+    }, () => this.networkError = 'Unable to read network interfaces.');
   }
 
   private loadCameraSetupInfo(): void {

@@ -1,0 +1,20 @@
+h2 { font-size: 16px; margin-bottom: 12px; }
+.toolbar, .editor { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.toolbar label { display: grid; gap: 4px; color: var(--muted); }
+.toolbar { margin-bottom: 12px; }
+.setting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 45%);
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--select-border);
+  overflow-wrap: anywhere;
+}
+.setting label { font-weight: 600; }
+.editor { justify-content: flex-end; }
+.editor select, .editor input { flex: 1; width: 8rem; min-width: 0; }
+small, details { display: block; color: var(--muted); }
+code { color: inherit; }
+p { margin: 6px 0; }
+@media (max-width: 600px) { .setting { grid-template-columns: 1fr; } }

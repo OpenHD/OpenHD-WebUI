@@ -1,64 +1,17 @@
-<header>
-  <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark border-bottom box-shadow mb-3">
-    <div class="container-fluid d-flex align-items-center">
-
-      <div class="navbar-brand d-flex align-items-center me-auto">
-        <a [routerLink]="['/status']">
-          <img src="assets/OpenHD-Logo.png" height="40" class="d-inline-block align-top logo-dark" alt="OpenHD logo">
-        </a>
-        <span class="ms-2">OpenHD WebUI</span>
-      </div>
-
-      <button
-        class="navbar-toggler"
-        type="button"
-        data-toggle="collapse"
-        data-target=".navbar-collapse"
-        aria-label="Toggle navigation"
-        [attr.aria-expanded]="isExpanded"
-        (click)="toggle()">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-
-      <div class="navbar-collapse collapse d-sm-inline-flex justify-content-end"
-           [ngClass]="{ show: isExpanded }">
-        <ul class="navbar-nav flex-grow">
-          <li class="nav-item" [routerLinkActive]="['link-active']">
-            <a class="nav-link" [routerLink]="['/status']">Status</a>
-          </li>
-        </ul>
-        <ul class="navbar-nav flex-grow" *ngIf="isAir && hasRecordings">
-          <li class="nav-item" [routerLinkActive]="['link-active']">
-            <a class="nav-link" [routerLink]="['/files']">Videos</a>
-          </li>
-        </ul>
-        <ul class="navbar-nav flex-grow">
-          <li class="nav-item" [routerLinkActive]="['link-active']">
-            <a class="nav-link" [routerLink]="['/settings']">Settings</a>
-          </li>
-        </ul>
-        <ul class="navbar-nav flex-grow">
-          <li class="nav-item" [routerLinkActive]="['link-active']">
-            <a class="nav-link" [routerLink]="['/hardware']">Hardware</a>
-          </li>
-        </ul>
-        <ul class="navbar-nav flex-grow">
-          <li class="nav-item" [routerLinkActive]="['link-active']">
-            <a class="nav-link" [routerLink]="['/system']">Debug</a>
-          </li>
-        </ul>
-        <ul class="navbar-nav flex-grow">
-          <li class="nav-item" [routerLinkActive]="['link-active']">
-            <a class="nav-link" [routerLink]="['/update']">Updates</a>
-          </li>
-        </ul>
-
-        <label class="form-check form-switch mb-0 ms-3">
-          <input class="form-check-input" type="checkbox"
-                 (change)="themeService.toggle()"
-                 [checked]="themeService.isDark">
-        </label>
-      </div>
+<nav aria-label="Advanced menu">
+  <a class="brand" routerLink="/status" aria-label="System status" title="System status">
+    <img [src]="themeService.isDark ? 'assets/settings-logo-dark.png' : 'assets/settings-logo-light.png'" alt="">
+  </a>
+  <a *ngFor="let item of pages" class="rail-button" [routerLink]="item.path" routerLinkActive="active"
+     ariaCurrentWhenActive="page" [attr.aria-label]="item.label" [title]="item.label">
+    <span class="glyph" aria-hidden="true">{{item.icon}}</span>
+  </a>
+  <details #tools routerLinkActive="has-active">
+    <summary aria-label="Maintenance" title="Maintenance" class="rail-button"><span class="glyph" aria-hidden="true">&#xf0ad;</span></summary>
+    <div class="tools" (click)="tools.open = false">
+      <a routerLink="/hardware" routerLinkActive="active">Hardware</a>
+      <a routerLink="/system" routerLinkActive="active">Debug</a>
+      <a routerLink="/update" routerLinkActive="active">Updates</a>
     </div>
-  </nav>
-</header>
+  </details>
+</nav>

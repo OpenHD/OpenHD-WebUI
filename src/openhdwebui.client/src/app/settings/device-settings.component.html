@@ -1,0 +1,40 @@
+<section class="menu-panel" *ngIf="title">
+  <h2>{{title}} settings</h2>
+  <div class="toolbar">
+    <label *ngIf="camera">Camera
+      <select [(ngModel)]="target" (ngModelChange)="query = ''; refresh()" [disabled]="busy">
+        <option value="101/100">Camera 1</option><option value="101/101">Camera 2</option>
+      </select>
+    </label>
+    <button type="button" class="menu-action" (click)="refresh()" [disabled]="busy">Refresh</button>
+    <label *ngIf="settings.length && groups.length > 1">Group
+      <select aria-label="Group" [(ngModel)]="selectedGroup" [disabled]="!!query.trim()">
+        <option *ngFor="let group of groups" [value]="group">{{group}}</option>
+      </select>
+    </label>
+    <label *ngIf="settings.length">Find a setting
+      <input class="menu-input" type="search" [(ngModel)]="query" placeholder="Name, ID or group">
+    </label>
+  </div>
+  <p role="status" *ngIf="message || busy">{{message || 'Contacting device…'}}</p>
+  <ng-container *ngIf="visibleSettings as rows">
+    <p *ngIf="!busy && !message && !rows.length">{{settings.length ? 'No matching settings.' : 'No settings reported.'}}</p>
+    <div *ngFor="let s of rows" class="setting">
+      <div>
+        <label [for]="'value-' + s.id">{{s.label || s.id}}</label>
+        <details><summary>Details</summary><code>{{s.id}}</code><p>{{s.description}}</p></details>
+        <small *ngIf="s.reason">{{s.reason}}</small>
+        <small *ngIf="s.requiresReboot">Reboot required after applying</small>
+      </div>
+      <div class="editor">
+        <select *ngIf="s.choices?.length" [id]="'value-' + s.id" [(ngModel)]="s.value" [disabled]="busy || s.readOnly || s.writable === false">
+          <option *ngFor="let c of s.choices" [ngValue]="c.value">{{c.label}}</option>
+        </select>
+        <input *ngIf="!s.choices?.length" class="menu-input" [id]="'value-' + s.id" [(ngModel)]="s.value"
+          [type]="s.type === 'int32' ? 'number' : 'text'" [min]="s.minimum ?? null" [max]="s.maximum ?? null"
+          [disabled]="busy || s.readOnly || s.writable === false">
+        <button type="button" class="menu-action" *ngIf="!s.readOnly && s.writable !== false" [disabled]="busy" (click)="save(s)">Apply</button>
+      </div>
+    </div>
+  </ng-container>
+</section>

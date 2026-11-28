@@ -1,13 +1,13 @@
 <div class="system-container">
   <div class="lists">
-    <div class="commands">
+    <div class="menu-panel commands">
       <h2>System Commands</h2>
-      <button *ngFor="let command of commands" (click)="onCommandClick(command)">
+      <button class="menu-action" *ngFor="let command of commands" (click)="onCommandClick(command)">
         {{ command.displayName }}
       </button>
     </div>
 
-    <div class="files">
+    <div class="menu-panel files">
       <h2>System Files</h2>
       <a *ngFor="let file of files" [href]="'api/system/get-file/' + file.id">
         {{ file.displayName }}
@@ -19,8 +19,7 @@
     <div #terminal class="terminal"></div>
   </div>
 
-  <button class="terminal-toggle" (click)="toggleTerminal()">
+  <button class="menu-action terminal-toggle" (click)="toggleTerminal()">
     {{ showTerminal ? 'Hide Terminal' : 'Show Terminal' }}
   </button>
 </div>
-

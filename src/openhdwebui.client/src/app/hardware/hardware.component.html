@@ -4,12 +4,16 @@
       <span class="dot"></span>
       {{ status?.isAvailable ? 'SYSUTILS ONLINE' : 'SYSUTILS OFFLINE' }}
     </div>
-    <h1>Hardware Detection</h1>
     <p class="lead">Review detected Wi-Fi hardware and connection status.</p>
   </div>
 
-  <div class="hardware-grid">
-    <article class="card">
+  <div class="section-tabs" aria-label="Hardware sections" role="group">
+    <button type="button" (click)="view = 'adapters'" [attr.aria-pressed]="view === 'adapters'">Adapters</button>
+    <button type="button" (click)="view = 'configuration'" [attr.aria-pressed]="view === 'configuration'">Configuration</button>
+    <button type="button" (click)="view = 'profiles'" [attr.aria-pressed]="view === 'profiles'">Profiles</button>
+  </div>
+  <div class="hardware-grid" *ngIf="view === 'adapters'">
+    <article class="menu-panel card">
       <div class="card-header">
         <div class="icon">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -27,10 +31,7 @@
           <span class="label">Socket</span>
           <span class="value">{{ status?.isAvailable ? 'Connected' : 'Unavailable' }}</span>
         </div>
-        <div class="status-row">
-          <span class="label">Redirect</span>
-          <span class="value">Status stays available from any tab.</span>
-        </div>
+
       </div>
       <div class="status-error" *ngIf="status?.hasError">
         <h3>OpenHD errors detected</h3>
@@ -54,7 +55,7 @@
     </article>
 
     <ng-container *ngIf="hasArtosynDevice(); else wifiDetectionCard">
-      <article class="card artosyn-card">
+      <article class="menu-panel card artosyn-card">
         <div class="card-header">
           <div class="icon soft">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -239,7 +240,7 @@
     </ng-container>
 
     <ng-template #wifiDetectionCard>
-      <article class="card">
+      <article class="menu-panel card">
         <div class="card-header">
           <div class="icon soft">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -268,14 +269,14 @@
       </article>
     </ng-template>
 
-    <article class="card">
+    <article class="menu-panel card">
       <h2>Hotspot settings</h2>
       <p>Configure the hotspot using settings supported by the connected OpenHD device.</p>
-      <a class="btn primary" href="/settings">Open device settings</a>
+      <a class="btn primary" routerLink="/settings">Open device settings</a>
     </article>
   </div>
 
-  <article class="card config-card">
+  <article class="menu-panel card config-card" *ngIf="view === 'configuration'">
     <div class="card-header">
       <div class="icon soft">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -510,7 +511,7 @@
     </div>
   </article>
 
-  <div class="table-wrap" *ngIf="wifi?.isAvailable">
+  <div class="table-wrap" *ngIf="view === 'adapters' && wifi?.isAvailable">
     <table class="wifi-table">
       <thead>
         <tr>
@@ -554,7 +555,7 @@
     </table>
   </div>
 
-  <article class="card profiles-card">
+  <article class="menu-panel card profiles-card" *ngIf="view === 'profiles'">
     <div class="card-header">
       <div class="icon soft">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -581,7 +582,7 @@
     </div>
 
     <div class="profiles-summary" *ngIf="wifiProfiles">
-      <span>{{ wifiProfiles.cards?.length || 0 }} profile(s)</span>
+      <span>{{ wifiProfiles.cards.length || 0 }} profile(s)</span>
       <span class="muted">Last action: {{ wifiProfiles.action || 'load' }}</span>
     </div>
     <p class="muted" *ngIf="wifiProfilesImportName">Selected file: {{ wifiProfilesImportName }}</p>

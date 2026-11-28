@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
 @Component({
@@ -7,27 +7,29 @@ import { HttpClient } from '@angular/common/http';
   styleUrls: ['./files.component.css']
 })
 export class FilesComponent implements OnInit {
-  private http: HttpClient;
+  files: ServerFileInfo[] = [];
+  loading = true;
+  error = '';
 
-  public files: ServerFileInfo[] = [];
+  constructor(private readonly http: HttpClient) {}
 
-  constructor(http: HttpClient) {
-    this.http = http;
-    http.get<ServerFileInfo[]>('api/files').subscribe(result => {
-      this.files = result;
-    }, error => console.error(error));
-  }
+  ngOnInit(): void { this.refresh(); }
 
-  ngOnInit(): void {
+  refresh(): void {
+    this.loading = true;
+    this.error = '';
+    this.http.get<ServerFileInfo[]>('api/files').subscribe({
+      next: files => { this.files = files; this.loading = false; },
+      error: () => { this.error = 'Could not load recordings.'; this.loading = false; }
+    });
   }
 
   onDeleteClick(fileName: string): void {
-    if (confirm("Are you sure to delete " + fileName)) {
-      this.http.delete('api/files/' + fileName).subscribe(_ => {
-        this.http.get<ServerFileInfo[]>('api/files').subscribe(result => {
-          this.files = result;
-        }, error => console.error(error));
-      }, error => console.error(error));
+    if (confirm('Delete ' + fileName + '?')) {
+      this.http.delete('api/files/' + encodeURIComponent(fileName)).subscribe({
+        next: () => this.refresh(),
+        error: () => { this.error = 'Could not delete the recording.'; }
+      });
     }
   }
 }

@@ -1,3 +1,4 @@
+import { ActivatedRoute } from '@angular/router';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
@@ -57,16 +58,53 @@ export class StatusComponent implements OnInit, OnDestroy {
     '#d500f9'
   ];
 
-  constructor(
-    private http: HttpClient) { }
+  readonly section: string;
+  isAir = false;
+  platform = '';
+  readonly units = [
+    {id: 'ground', title: 'Ground station', icon: '\uf519'},
+    {id: 'air', title: 'Air unit', icon: '\uf1d8'},
+    {id: 'fc', title: 'Flight controller', icon: '\uf2db'}
+  ];
+  readonly radioRows = [
+    ['Platform', '\uf0e8'], ['Version', '\uf013'], ['Link', '\uf0c1'],
+    ['System health', '\uf2db'], ['Battery', '\uf2c2'], ['Temperature', '\uf2c9']
+  ];
+  readonly flightRows = [
+    ['Firmware', '\uf2db'], ['Type', '\uf0b1'], ['Flight mode', '\uf1d8'],
+    ['System health', '\uf2db'], ['Battery', '\uf2c2'], ['GPS', '\uf3c5']
+  ];
+  unitValue(unit: string, label: string): string {
+    if (this.runMode?.mode === unit) {
+      if (label === 'Platform' && this.platform) return this.platform;
+      if (label === 'System health' && this.status?.hasData) return this.status.description || this.status.state || this.statusBadge;
+    }
+    return label === 'Platform' || label === 'Version' ? 'N/A' : 'Not reported';
+  }
+
+  constructor(private http: HttpClient, route: ActivatedRoute) {
+    this.section = route.snapshot.data['section'] ?? 'status';
+  }
 
   ngOnInit(): void {
-    this.refreshStatus();
-    this.startStream();
-    this.loadWifiInterfaces();
-    this.loadRfCurrentSettings();
-    this.loadPartitions();
-    this.loadRunMode();
+    if (this.section === 'link') {
+      this.loadWifiInterfaces();
+      this.loadRfCurrentSettings();
+    } else if (this.section === 'storage') {
+      this.loadPartitions();
+      this.http.get<{isAir: boolean}>('/api/info/ag-state').subscribe({
+        next: info => this.isAir = info.isAir,
+        error: () => this.isAir = false
+      });
+    } else {
+      this.http.get<{isAvailable: boolean; platformName: string}>('/api/sysutil/platform').subscribe({
+        next: info => this.platform = info.isAvailable ? info.platformName : '',
+        error: () => this.platform = ''
+      });
+      this.refreshStatus();
+      this.startStream();
+      this.loadRunMode();
+    }
   }
 
   ngOnDestroy(): void {
