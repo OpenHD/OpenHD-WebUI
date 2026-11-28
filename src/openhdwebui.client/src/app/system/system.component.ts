@@ -14,7 +14,7 @@ export class SystemComponent implements OnDestroy, AfterViewInit {
   public commands: SystemCommandDto[] = [];
   public files: SystemFileDto[] = [];
   public showTerminal = true;
-  private term: Terminal = new Terminal({ cols: 80, rows: 24, convertEol: true });
+  private term: Terminal = new Terminal({ cols: 80, rows: 24, convertEol: true, theme: { background: '#09121e', foreground: '#edf4ff', cursor: '#78b9ff' } });
   private fitAddon: FitAddon = new FitAddon();
   private currentInput = '';
 

@@ -13,8 +13,8 @@ import { Subscription } from 'rxjs';
             <option value="dmesg">Kernel messages</option>
           </select>
         </label>
-        <button class="menu-action" type="button" (click)="refresh()">Refresh</button>
-        <a class="menu-action" [href]="url" download>Download</a>
+        <button class="menu-action" type="button" (click)="refresh()"><span class="glyph" aria-hidden="true">&#xf2f1;</span> Refresh</button>
+        <a class="menu-action" [href]="url" download><span class="glyph" aria-hidden="true">&#xf019;</span> Download</a>
       </div>
       <p *ngIf="message" role="status">{{message}}</p>
       <pre *ngIf="content" tabindex="0" aria-label="Log output">{{content}}</pre>
@@ -23,10 +23,11 @@ import { Subscription } from 'rxjs';
   styles: [`
     .log-toolbar { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; }
     label { display: grid; gap: 4px; color: var(--muted); max-width: 100%; }
-    a { display: inline-flex; align-items: center; text-decoration: none; }
+    a { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+    .glyph { color: var(--primary-color); }
     p, pre { margin: 12px 0 0; }
     pre { background: var(--background-color); color: var(--text-color); border-radius: 8px;
-          padding: 12px; max-height: 65vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+          padding: 16px; max-height: 65vh; border: 1px solid var(--select-border); line-height: 1.65; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
   `]
 })
 export class LogsComponent implements OnInit, OnDestroy {

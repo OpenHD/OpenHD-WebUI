@@ -1,40 +1,10 @@
-.system-container, .lists { display: grid; gap: 16px; }
-.commands, .files { display: flex; flex-direction: column; gap: 8px; }
-h2 { font-size: 16px; }
-.commands button { text-align: left; }
-.files a { color: var(--text-color); }
-.terminal-wrapper { height: 60vh; overflow: hidden; background: #000; border-radius: 12px; }
+.system-container, .lists { display: grid; gap: 14px; align-items: start; }
+.terminal-panel { padding: 12px; }
+.terminal-panel header { display: flex; gap: 10px; justify-content: space-between; align-items: center; padding: 0 0 12px; flex-wrap: wrap; }
+h2 { font-size: 16px; margin: 0; font-weight: 700; }
+h2 .glyph { color: var(--primary-color); margin-right: 5px; }
+.terminal-wrapper { height: clamp(18rem, 62vh, 48rem); padding: 9px; overflow: hidden; background: #09121e; border: 1px solid var(--select-border); border-radius: 10px; }
 .terminal { height: 100%; }
-.terminal-toggle { justify-self: start; }
-@media (min-width: 768px) {
-  .lists {
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  }
-}
-
-@media (min-width: 992px) {
-  .system-container {
-    grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
-    grid-template-areas:
-      "lists terminal"
-      "toggle terminal";
-    align-items: start;
-  }
-
-  .lists {
-    grid-area: lists;
-    grid-template-columns: 1fr;
-    position: sticky;
-    top: 1rem;
-  }
-
-  .terminal-wrapper {
-    grid-area: terminal;
-    height: clamp(26rem, 68vh, 42rem);
-  }
-
-  .terminal-toggle {
-    grid-area: toggle;
-  }
-}
-
+summary { font-weight: 700; }
+.commands button, .files a { display: block; width: 100%; margin-top: 8px; text-align: left; color: var(--text-color); }
+@media (min-width: 1050px) { .system-container { grid-template-columns: minmax(0, 1fr) 240px; } }

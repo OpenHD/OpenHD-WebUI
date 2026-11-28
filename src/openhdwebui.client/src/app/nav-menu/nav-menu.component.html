@@ -1,13 +1,14 @@
 <nav aria-label="Advanced menu">
   <a class="brand" routerLink="/status" aria-label="System status" title="System status">
     <img [src]="themeService.isDark ? 'assets/settings-logo-dark.png' : 'assets/settings-logo-light.png'" alt="">
+    <span class="rail-label">OpenHD</span>
   </a>
   <a *ngFor="let item of pages" class="rail-button" [routerLink]="item.path" routerLinkActive="active"
      ariaCurrentWhenActive="page" [attr.aria-label]="item.label" [title]="item.label">
-    <span class="glyph" aria-hidden="true">{{item.icon}}</span>
+    <span class="glyph" aria-hidden="true">{{item.icon}}</span><span class="rail-label">{{item.label}}</span>
   </a>
   <details #tools routerLinkActive="has-active">
-    <summary aria-label="Maintenance" title="Maintenance" class="rail-button"><span class="glyph" aria-hidden="true">&#xf0ad;</span></summary>
+    <summary aria-label="Maintenance" title="Maintenance" class="rail-button"><span class="glyph" aria-hidden="true">&#xf0ad;</span><span class="rail-label">Maintenance</span></summary>
     <div class="tools" (click)="tools.open = false">
       <a routerLink="/hardware" routerLinkActive="active">Hardware</a>
       <a routerLink="/update" routerLinkActive="active">Updates</a>

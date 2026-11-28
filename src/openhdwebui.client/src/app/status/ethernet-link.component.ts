@@ -45,14 +45,15 @@ interface Port {
     </section>`,
   styles: [`
     :host { min-width: 0; }
-    .ethernet { height: 100%; background: var(--select-bg); padding: 12px; }
+    .ethernet { height: 100%; background: var(--hero-bg); padding: 18px; }
     header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     h2, h3 { font-weight: 700; font-size: 14px; margin: 0; }
+    h2 { font-size: 18px; }
     h2 .glyph { color: #55aaff; }
     .port-state { text-transform: uppercase; color: var(--muted); }
     .up { color: var(--health-green, #11864d); }
     :host-context(.dark-theme) .up { color: #35dc72; }
-    .speed, .traffic { margin-top: 12px; padding: 14px; background: var(--hero-bg); border: 1px solid var(--select-border); border-radius: 10px; }
+    .speed, .traffic { margin-top: 12px; padding: 14px; background: var(--select-bg); border: 1px solid var(--select-border); border-radius: 10px; }
     .speed strong { display: block; font-size: 22px; }
     .speed small { color: var(--muted); }
     .traffic p { margin: 8px 0; display: flex; gap: 12px; }

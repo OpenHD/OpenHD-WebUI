@@ -1,25 +1,27 @@
 <div class="system-container">
+  <section class="menu-panel terminal-panel">
+    <header>
+      <h2><span class="glyph" aria-hidden="true">&#xf120;</span> Device shell</h2>
+      <button class="menu-action terminal-toggle" type="button" (click)="toggleTerminal()">
+        {{ showTerminal ? 'Hide Terminal' : 'Show Terminal' }}
+      </button>
+    </header>
+    <div class="terminal-wrapper" [hidden]="!showTerminal">
+      <div #terminal class="terminal"></div>
+    </div>
+  </section>
+
   <div class="lists">
-    <div class="menu-panel commands">
-      <h2>System Commands</h2>
+    <details class="menu-panel commands">
+      <summary>System commands</summary>
       <button class="menu-action" *ngFor="let command of commands" (click)="onCommandClick(command)">
         {{ command.displayName }}
       </button>
-    </div>
+    </details>
 
-    <div class="menu-panel files">
-      <h2>System Files</h2>
-      <a *ngFor="let file of files" [href]="'api/system/get-file/' + file.id">
-        {{ file.displayName }}
-      </a>
-    </div>
+    <details class="menu-panel files">
+      <summary>System files</summary>
+      <a *ngFor="let file of files" [href]="'api/system/get-file/' + file.id">{{ file.displayName }}</a>
+    </details>
   </div>
-
-  <div class="terminal-wrapper" [hidden]="!showTerminal">
-    <div #terminal class="terminal"></div>
-  </div>
-
-  <button class="menu-action terminal-toggle" (click)="toggleTerminal()">
-    {{ showTerminal ? 'Hide Terminal' : 'Show Terminal' }}
-  </button>
 </div>
